@@ -201,6 +201,322 @@ section[id] { scroll-margin-top: 2rem; }
   color: var(--accent);
 }
 
+/* ── PROJEKT-WÜRFEL (Eyecatcher im Hero) ──
+   Sechs Bildplatten um einen leuchtenden Kern. Drehung, Licht und Ziehen
+   steuert das Skript „PROJEKT-WÜRFEL" am Seitenende, hier steht nur die Form. */
+.hero-text { display: flex; flex-direction: column; }
+
+.hero-cube {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2.5rem;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cube-stage {
+  --cube: min(46vw, 11.5rem);                      /* Kantenlänge */
+  --seam: max(1.5px, calc(var(--cube) * 0.013));   /* Fuge zwischen den Platten */
+  --half: calc(var(--cube) / 2);
+  position: relative;
+  width: calc(var(--cube) * 1.6);                  /* Platz für den gedrehten und geöffneten Würfel */
+  height: calc(var(--cube) * 1.6);
+  perspective: calc(var(--cube) * 4.4);
+  perspective-origin: 50% 40%;
+  cursor: grab;
+  touch-action: pan-y;                             /* senkrecht scrollt die Seite, waagerecht dreht der Würfel */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cube-stage.is-dragging { cursor: grabbing; }
+
+.cube-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cube) * 2.3);
+  height: calc(var(--cube) * 2.3);
+  margin: calc(var(--cube) * -1.15) 0 0 calc(var(--cube) * -1.15);
+  background: radial-gradient(circle, rgba(201, 242, 77, 0.13) 0%, rgba(201, 242, 77, 0.045) 40%, transparent 68%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease-out 0.3s;
+}
+
+.cube-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--cube) * -0.03);
+  width: calc(var(--cube) * 1.1);
+  height: calc(var(--cube) * 0.17);
+  margin-left: calc(var(--cube) * -0.55);
+  background: radial-gradient(ellipse at center, rgba(201, 242, 77, 0.2) 0%, rgba(201, 242, 77, 0.06) 45%, transparent 70%);
+  filter: blur(5px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease-out 0.5s;
+}
+
+.cube-stage.is-ready .cube-glow,
+.cube-stage.is-ready .cube-shadow { opacity: 1; }
+
+.cube {
+  position: absolute;
+  left: 50%;
+  top: 44%;                                        /* etwas über der Mitte: Von oben gesehen reicht der Würfel unten weiter */
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-21deg) rotateY(-34deg);      /* Ausgangslage, danach übernimmt das Skript */
+  will-change: transform;
+}
+
+.cube-stage:not(.is-ready) .cube { visibility: hidden; }
+
+/* Eine Würfelseite: Link zur Case Study, steht an ihrer Position auf dem Würfel */
+.cube-face {
+  position: absolute;
+  left: calc(var(--seam) - var(--half));
+  top: calc(var(--seam) - var(--half));
+  width: calc(var(--cube) - var(--seam) * 2);
+  height: calc(var(--cube) - var(--seam) * 2);
+  display: block;
+  transform-style: preserve-3d;
+  color: inherit;
+  text-decoration: none;
+  outline: 0;
+  cursor: inherit;
+  -webkit-user-drag: none;
+}
+
+.cube-face[data-face="front"]  { --i: 0; transform: translateZ(var(--half)); }
+.cube-face[data-face="right"]  { --i: 1; transform: rotateY(90deg) translateZ(var(--half)); }
+.cube-face[data-face="top"]    { --i: 2; transform: rotateX(90deg) translateZ(var(--half)); }
+.cube-face[data-face="left"]   { --i: 3; transform: rotateY(-90deg) translateZ(var(--half)); }
+.cube-face[data-face="back"]   { --i: 4; transform: rotateY(180deg) translateZ(var(--half)); }
+.cube-face[data-face="bottom"] { --i: 5; transform: rotateX(-90deg) translateZ(var(--half)); }
+
+/* Die Platte fährt beim Öffnen nach außen und gibt den Kern frei */
+.cube-panel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+
+.cube-stage.is-open .cube-panel { transform: translateZ(calc(var(--cube) * 0.05)); }
+
+/* Die angefasste Platte gibt nach, wie eine gedrückte Taste */
+.cube-stage .cube-face:active .cube-panel { transform: translateZ(calc(var(--cube) * -0.012)); }
+
+.cube-front,
+.cube-back {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--cube) * 0.014);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.cube-front {
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+.cube-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Schatten und Glanzlicht je Seite, das Skript stellt sie nach dem Lichteinfall ein */
+.cube-shade,
+.cube-sheen,
+.cube-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cube-shade { background: #04040a; opacity: 0.25; }
+
+.cube-sheen {
+  background: linear-gradient(100deg, transparent 34%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0.05) 56%, transparent 68%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 150% 0;
+  opacity: 0;
+}
+
+.cube-edge {
+  border-radius: inherit;
+  /* feine Kante, dazu ein Schimmer vom Kernlicht, das durch die Fugen fällt */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 calc(var(--cube) * 0.07) rgba(201, 242, 77, 0.16);
+  transition: box-shadow 0.25s;
+}
+
+.cube-face.is-hot .cube-edge {
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 calc(var(--cube) * 0.09) rgba(201, 242, 77, 0.3);
+}
+
+/* Rückseite der Platte: dunkel, vom Kern angeleuchtet */
+.cube-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle, #2b3413 0%, #13160c 58%, #0b0c10 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 242, 77, 0.22);
+}
+
+/* Der Kern: kleinerer Würfel aus Licht, sichtbar durch die Fugen */
+.cube-core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.cube-core i {
+  --c: calc(var(--cube) * 0.955);
+  position: absolute;
+  left: calc(var(--c) / -2);
+  top: calc(var(--c) / -2);
+  width: var(--c);
+  height: var(--c);
+  /* dunkle Mitte, heller Rand: Durch die Fugen sieht man nur den leuchtenden Rand */
+  background: radial-gradient(closest-side, #0e1208 0%, #2a350f 45%, #7f9f27 72%, var(--accent) 90%, #f1ffbd 100%);
+  box-shadow: 0 0 calc(var(--cube) * 0.03) rgba(201, 242, 77, 0.7);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.cube-core i:nth-child(1) { transform: translateZ(calc(var(--c) / 2)); }
+.cube-core i:nth-child(2) { transform: rotateY(90deg) translateZ(calc(var(--c) / 2)); }
+.cube-core i:nth-child(3) { transform: rotateY(180deg) translateZ(calc(var(--c) / 2)); }
+.cube-core i:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--c) / 2)); }
+.cube-core i:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--c) / 2)); }
+.cube-core i:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--c) / 2)); }
+
+/* Auftritt: Die Platten fliegen von außen heran und rasten ein */
+.cube-stage.is-ready .cube-panel {
+  animation: cubePanelIn 1.15s cubic-bezier(0.16, 0.84, 0.24, 1.1) calc(var(--i) * 70ms) backwards;
+}
+
+.cube-stage.is-ready .cube-front,
+.cube-stage.is-ready .cube-back {
+  animation: cubeFadeIn 0.6s ease-out calc(var(--i) * 70ms) backwards;
+}
+
+.cube-stage.is-ready .cube-core i {
+  animation: cubeFadeIn 0.9s ease-out 0.2s backwards, cubeCore 3.8s ease-in-out 1.1s infinite;
+}
+
+@keyframes cubePanelIn {
+  from { transform: translateZ(calc(var(--cube) * 1.1)); }
+  to { transform: translateZ(0); }
+}
+
+@keyframes cubeFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cubeCore {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.68; }
+}
+
+/* Beschriftung: das Projekt, das gerade vorne steht */
+.cube-caption {
+  display: grid;
+  justify-items: center;
+  min-height: 3rem;
+  margin-top: 0.4rem;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.8s ease-out 0.7s;
+}
+
+.cube-stage.is-ready + .cube-caption { opacity: 1; }
+
+.cube-caption-item {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  color: var(--text);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+.cube-caption-item.is-active {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.cube-caption-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-dim);
+}
+
+.cube-caption-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  transition: color 0.3s;
+}
+
+.cube-caption-item:hover .cube-caption-name,
+.hero-cube.is-hot .cube-caption-name { color: var(--accent); }
+
+/* Ab 961 px steht der Würfel rechts neben dem Text. Der Name bricht dafür in zwei Zeilen um,
+   die Textspalte ist so breit wie „Game Designer", und die Schriftgröße lässt dem Würfel
+   knapp ein Viertel der Breite. Der Würfel nimmt sich, was in seiner Spalte Platz hat. */
+@media (min-width: 961px) {
+  .hero {
+    display: grid;
+    grid-template-columns: min-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .hero h1 { font-size: clamp(2.8rem, 6.36vw - 0.66rem, 5.5rem); }
+  .hero h1 span { white-space: nowrap; }
+  .hero-cube {
+    margin-top: 0;
+    container-type: inline-size;
+  }
+  .cube-stage { --cube: clamp(8.5rem, 14.5vw, 16.5rem); }
+  @supports (width: 1cqw) {
+    .cube-stage { --cube: clamp(8.5rem, 62cqw, 16.5rem); }
+  }
+}
+
+/* Auf sehr breiten Bildschirmen passt der Name wieder in eine Zeile neben den Würfel */
+@media (min-width: 1860px) {
+  .hero { grid-template-columns: max-content minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-stage.is-ready .cube-panel,
+  .cube-stage.is-ready .cube-front,
+  .cube-stage.is-ready .cube-back,
+  .cube-stage.is-ready .cube-core i { animation: none; }
+  .cube-panel { transition: none; }
+}
+
 /* ── PROJECTS SECTION ── */
 .projects {
   padding: 3rem 3rem 8rem;
@@ -954,15 +1270,39 @@ footer {
 
   <!-- HERO -->
   <section class="hero" id="top">
-    <div class="hero-badge" data-i18n="hero-badge">Portfolio</div>
-    <h1>Mathis Worthmann<br><span>Game Designer</span></h1>
-    <p class="hero-sub" data-i18n="hero-sub">
-      Core Game Designer mit Fokus auf kooperative Spielmechaniken, 
-      Spielbalance und durchdachte Spielerfahrungen – vom Brettspiel bis zum digitalen Prototyp.
-    </p>
-    <div class="hero-links">
-      <a href="#projects" class="btn-primary" data-i18n="hero-btn-projects">Projekte ansehen ↓</a>
-      <a href="#contact" class="btn-outline" data-i18n="hero-btn-contact">Kontakt</a>
+    <div class="hero-text">
+      <div class="hero-badge" data-i18n="hero-badge">Portfolio</div>
+      <h1>Mathis Worthmann<br><span>Game Designer</span></h1>
+      <p class="hero-sub" data-i18n="hero-sub">
+        Core Game Designer mit Fokus auf kooperative Spielmechaniken,
+        Spielbalance und durchdachte Spielerfahrungen – vom Brettspiel bis zum digitalen Prototyp.
+      </p>
+      <div class="hero-links">
+        <a href="#projects" class="btn-primary" data-i18n="hero-btn-projects">Projekte ansehen ↓</a>
+        <a href="#contact" class="btn-outline" data-i18n="hero-btn-contact">Kontakt</a>
+      </div>
+    </div>
+
+    <!-- PROJEKT-WÜRFEL
+         Jede Zeile ist eine Würfelseite: href = Case Study, img = quadratisches Bild (ca. 640 px).
+         Die vier Seitenflächen stehen beim Drehen aufrecht, in der Reihenfolge front → right → back → left.
+         top und bottom sind bisher doppelt belegt (zweites Motiv von Reign und Wettermaschine).
+         Neues Projekt: einfach href und Bild einer Zeile tauschen. Die Beschriftung unter dem Würfel
+         holt sich Kategorie und Titel automatisch aus der Projektkarte mit demselben href. -->
+    <div class="hero-cube" id="hero-cube" aria-hidden="true">
+      <div class="cube-stage">
+        <div class="cube-glow"></div>
+        <div class="cube-shadow"></div>
+        <div class="cube">
+          <a class="cube-face" data-face="front"  href="#raetseljagd"><img src="images/Header_Raetseljagd_16zu10_1200x750.gif" alt="" style="object-position: 9% 50%;"></a>
+          <a class="cube-face" data-face="right"  href="#wettermaschine"><img src="images/Wuerfel_Wettermaschine.webp" alt=""></a>
+          <a class="cube-face" data-face="back"   href="#reign"><img src="images/Wuerfel_Reign.webp" alt=""></a>
+          <a class="cube-face" data-face="left"   href="#energiekern"><img src="images/Wuerfel_Energiekern.webp" alt=""></a>
+          <a class="cube-face" data-face="top"    href="#reign"><img src="images/Wuerfel_Reign_Intro.webp" alt=""></a>
+          <a class="cube-face" data-face="bottom" href="#wettermaschine"><img src="images/Wuerfel_Wettermaschine_Karten.webp" alt=""></a>
+        </div>
+      </div>
+      <div class="cube-caption"></div>
     </div>
   </section>
 
@@ -1840,6 +2180,367 @@ document.querySelectorAll('.case-gallery img, .case-image-full img').forEach(img
     demoLaden();
   };
   breit.addEventListener('change', demoLaden);
+})();
+</script>
+
+<!-- ═══ PROJEKT-WÜRFEL ═══ -->
+<script>
+(function() {
+  // Dreht den Würfel im Hero, beleuchtet seine Seiten und lässt ihn mit Maus oder Finger anstoßen.
+  // Die Lage steckt in einem Quaternion [x, y, z, w]. So lässt sich der Würfel frei in jede
+  // Richtung werfen, ohne dass sich Achsen verhaken, und er richtet sich danach von selbst wieder auf.
+  const root = document.getElementById('hero-cube');
+  if (!root) return;
+
+  const stage = root.querySelector('.cube-stage');
+  const cube = root.querySelector('.cube');
+  const shadow = root.querySelector('.cube-shadow');
+  const caption = root.querySelector('.cube-caption');
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const NEIGUNG = -0.37;   // Blick leicht von oben, in rad
+  const START = -0.6;      // Ausgangslage: Vorderseite und rechte Seite sichtbar
+  const TEMPO = 0.27;      // Ruhedrehung in rad/s, eine Umdrehung dauert gut 23 Sekunden
+  const LICHT = [-0.35, -0.55, 0.76];   // Richtung zum Licht: von links oben vorne (y zeigt nach unten)
+  const GLANZ = -0.19;     // bei dieser Seitwärtsdrehung trifft das Glanzlicht die Seitenmitte
+
+  // ── Quaternionen ──
+  function qAchse(x, y, z, winkel) {
+    const s = Math.sin(winkel / 2);
+    return [x * s, y * s, z * s, Math.cos(winkel / 2)];
+  }
+  function qMal(a, b) {
+    return [
+      a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+      a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+      a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+      a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+    ];
+  }
+  function qNorm(q) {
+    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+    return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+  }
+  function qInvers(q) { return [-q[0], -q[1], -q[2], q[3]]; }
+  function qMatrix(q) {   // 3×3, zeilenweise
+    const x = q[0], y = q[1], z = q[2], w = q[3];
+    return [
+      1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+      2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+      2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)
+    ];
+  }
+  function drehe(m, v) {
+    return [
+      m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+      m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+      m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
+    ];
+  }
+  function glatt(a, b, x) {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function rund(v) { return Math.round(v * 1e5) / 1e5; }
+
+  // ── Aufbau: Kern, Platten, Beschriftung ──
+  function el(tag, klasse) {
+    const e = document.createElement(tag);
+    if (klasse) e.className = klasse;
+    return e;
+  }
+
+  const kern = el('div', 'cube-core');
+  for (let i = 0; i < 6; i++) kern.appendChild(el('i'));
+  cube.prepend(kern);
+
+  const NORMALE = { front: [0, 0, 1], right: [1, 0, 0], back: [0, 0, -1], left: [-1, 0, 0], top: [0, -1, 0], bottom: [0, 1, 0] };
+
+  const seiten = Array.from(cube.querySelectorAll('.cube-face'), a => {
+    const img = a.querySelector('img');
+    const platte = el('span', 'cube-panel');
+    const vorn = el('span', 'cube-front');
+    const schatten = el('span', 'cube-shade');
+    const glanz = el('span', 'cube-sheen');
+    vorn.append(img, schatten, glanz, el('span', 'cube-edge'));
+    platte.append(vorn, el('span', 'cube-back'));
+    a.append(platte);
+    a.tabIndex = -1;          // der Würfel ist Schmuck, die Projektkarten darunter bleiben die Navigation
+    a.draggable = false;
+    img.draggable = false;
+    return {
+      el: a, href: a.getAttribute('href'), n: NORMALE[a.dataset.face],
+      aufrecht: a.dataset.face !== 'top' && a.dataset.face !== 'bottom',
+      schatten, glanz, s: -1, g: -1, p: -1
+    };
+  });
+
+  // Kategorie und Titel kommen aus der Projektkarte mit demselben Ziel. Die data-i18n-Schlüssel
+  // wandern mit, damit die Sprachumschaltung auch hier greift.
+  const titel = {};
+  seiten.forEach(f => {
+    if (titel[f.href]) return;
+    const karte = document.querySelector('.project-card[href="' + f.href + '"]');
+    if (!karte) return;
+    const a = el('a', 'cube-caption-item');
+    a.setAttribute('href', f.href);
+    a.tabIndex = -1;
+    [['.project-tag', 'cube-caption-tag'], ['h3', 'cube-caption-name']].forEach(([quelle, klasse]) => {
+      const von = karte.querySelector(quelle);
+      if (!von) return;
+      const span = el('span', klasse);
+      span.innerHTML = von.innerHTML;
+      if (von.dataset.i18n) span.dataset.i18n = von.dataset.i18n;
+      a.appendChild(span);
+    });
+    caption.appendChild(a);
+    titel[f.href] = a;
+  });
+
+  // ── Zustand ──
+  let q = qAchse(0, 1, 0, START);   // Lage des Würfels
+  let w = [0, 0, 0];                // Winkelgeschwindigkeit in rad/s
+  let richtung = -1;                // Drehsinn der Ruhedrehung, folgt dem letzten Schwung
+  let kante = 200;                  // Kantenlänge in px
+  let zieht = false, bewegt = false, zeiger = -1;
+  let startX = 0, startY = 0, letztX = 0, letztY = 0, letztZeit = 0;
+  let seitLos = 99;                 // Sekunden seit dem Loslassen
+  let ueber = false;                // Maus über dem Würfel
+  let kippX = 0, kippY = 0, zielX = 0, zielY = 0;   // Parallaxe
+  let vorne = null, heiss = null, gezeigt = null;
+  let mausX = 0, mausY = 0, treffer = 0;            // Zeigerposition und Zeit der letzten Trefferprüfung
+  let zeit = 0, zuletzt = 0, bildId = 0, laeuft = false, letzteLage = '';
+
+  function blick() {
+    return qMal(qAchse(1, 0, 0, NEIGUNG + kippX), qAchse(0, 1, 0, kippY));
+  }
+
+  function zeige() {
+    const f = heiss || vorne;
+    const eintrag = (f && titel[f.href]) || null;
+    if (eintrag === gezeigt) return;
+    if (gezeigt) gezeigt.classList.remove('is-active');
+    if (eintrag) eintrag.classList.add('is-active');
+    gezeigt = eintrag;
+  }
+
+  function setHeiss(f) {
+    if (f === heiss) return;
+    if (heiss) heiss.el.classList.remove('is-hot');
+    heiss = f;
+    if (f) f.el.classList.add('is-hot');
+    root.classList.toggle('is-hot', !!f);
+    zeige();
+  }
+
+  // ── Bewegung ──
+  function schritt(dt) {
+    const k = 1 - Math.exp(-dt * 4);
+    kippX += (zielX - kippX) * k;
+    kippY += (zielY - kippY) * k;
+    if (zieht) return;
+
+    seitLos += dt;
+    const einfluss = glatt(0.15, 1.2, seitLos);   // direkt nach dem Loslassen taumelt der Würfel noch frei
+    const ruhe = ruhig.matches ? 0 : TEMPO * richtung * (ueber ? 0.35 : 1);
+
+    // Aufrichten: Die Hochachse des Würfels federt zurück in die Senkrechte,
+    // damit die Bilder der vier Seitenflächen wieder aufrecht stehen.
+    const hoch = drehe(qMatrix(q), [0, 1, 0]);
+    let ax = -hoch[2], az = hoch[0];
+    let sinus = Math.hypot(ax, az);
+    let winkel = Math.atan2(sinus, hoch[1]);
+    if (sinus < 1e-4) { ax = 1; az = 0; sinus = 1; if (hoch[1] > 0) winkel = 0; }
+    const feder = 22 * einfluss;
+    const daempfung = 1.3 + 4.7 * einfluss;
+    w[0] += (ax / sinus * winkel * feder - daempfung * w[0]) * dt;
+    w[1] += (ruhe - w[1]) * daempfung * dt;
+    w[2] += (az / sinus * winkel * feder - daempfung * w[2]) * dt;
+
+    const tempo = Math.hypot(w[0], w[1], w[2]);
+    if (tempo > 1e-5) q = qNorm(qMal(qAchse(w[0] / tempo, w[1] / tempo, w[2] / tempo, tempo * dt), q));
+  }
+
+  // ── Darstellung: Lage, Licht, Beschriftung ──
+  function render() {
+    const m = qMatrix(qMal(blick(), q));
+    const hub = ruhig.matches ? 0 : Math.sin(zeit * 1.1) * kante * 0.022;   // leichtes Schweben
+    const lage = 'matrix3d(' + [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, hub, 0, 1].map(rund).join(',') + ')';
+    if (lage !== letzteLage) {
+      cube.style.transform = lage;
+      shadow.style.transform = 'scale(' + rund(1 - hub / kante * 1.6) + ')';
+      letzteLage = lage;
+    }
+
+    let beste = null, besteZ = -2, vorneZ = -2;
+    for (const f of seiten) {
+      const n = drehe(m, f.n);              // Flächennormale, z zeigt zum Betrachter
+      if (n[2] > besteZ) { besteZ = n[2]; beste = f; }
+      if (f === vorne) vorneZ = n[2];
+      if (n[2] < 0.05) continue;            // abgewandt, nichts zu sehen
+
+      const diffus = Math.max(0, n[0] * LICHT[0] + n[1] * LICHT[1] + n[2] * LICHT[2]);
+      const s = Math.round((1 - (0.42 + 0.58 * diffus)) * 80) / 100;
+      if (s !== f.s) { f.schatten.style.opacity = s; f.s = s; }
+
+      if (f.aufrecht) {
+        // Das Glanzlicht wandert über die Seite, während sie am Licht vorbeidreht
+        const d = n[0] - GLANZ;
+        const g = Math.round(Math.max(0, 1 - Math.abs(d) * 1.5) * Math.min(1, n[2] * 2) * 100) / 100;
+        if (g !== f.g) { f.glanz.style.opacity = g; f.g = g; }
+        const p = Math.round((50 + d * 85) * 5) / 5;
+        if (g > 0 && p !== f.p) { f.glanz.style.backgroundPosition = p + '% 0'; f.p = p; }
+      }
+    }
+
+    // Beschriftung wechselt erst, wenn die neue Seite klar vorne liegt (kein Flackern auf der Kante)
+    if (beste !== vorne && besteZ > vorneZ + 0.06) { vorne = beste; zeige(); }
+  }
+
+  function bild(jetzt) {
+    if (!laeuft) return;
+    const dt = Math.min((jetzt - zuletzt) / 1000, 0.05);
+    zuletzt = jetzt;
+    zeit += dt;
+    schritt(dt);
+    render();
+    // Der Würfel dreht sich auch unter einem ruhenden Mauszeiger weiter: regelmäßig nachsehen,
+    // welche Seite gerade darunter liegt
+    if (ueber && !zieht && jetzt - treffer > 120) {
+      treffer = jetzt;
+      const ziel = document.elementFromPoint(mausX, mausY);
+      if (!ziel || !stage.contains(ziel)) verlassen();   // Zeiger ist weg, ohne dass ein pointerleave kam
+      else {
+        const a = ziel.closest('.cube-face');
+        setHeiss(a ? seiten.find(f => f.el === a) : null);
+      }
+    }
+    bildId = requestAnimationFrame(bild);
+  }
+
+  // Nur rechnen, solange der Würfel zu sehen ist (auch nicht auf den Case-Study-Seiten)
+  new IntersectionObserver(eintraege => {
+    const sichtbar = eintraege[eintraege.length - 1].isIntersecting;
+    if (sichtbar && !laeuft) {
+      laeuft = true;
+      zuletzt = performance.now();
+      bildId = requestAnimationFrame(bild);
+    } else if (!sichtbar && laeuft) {
+      laeuft = false;
+      cancelAnimationFrame(bildId);
+      verlassen();   // beim Wechsel auf eine Case Study kommt kein pointerleave
+    }
+  }).observe(stage);
+
+  function messen() { kante = stage.offsetHeight / 1.6 || kante; }
+  new ResizeObserver(messen).observe(stage);
+  messen();
+
+  // ── Ziehen und Werfen ──
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    zieht = true;
+    bewegt = false;
+    zeiger = e.pointerId;
+    startX = letztX = e.clientX;
+    startY = letztY = e.clientY;
+    letztZeit = e.timeStamp;
+    w = [0, 0, 0];
+    stage.classList.add('is-open');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (zieht && e.pointerId === zeiger) {
+      // Maustaste wurde außerhalb des Fensters losgelassen: Das pointerup kam nie an
+      if (e.pointerType === 'mouse' && e.buttons === 0) { loslassen(e, true); return; }
+      if (!bewegt && Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+        bewegt = true;
+        stage.classList.add('is-dragging');
+        setHeiss(null);
+      }
+      const dx = e.clientX - letztX, dy = e.clientY - letztY;
+      const empfindlich = 1.9 / kante;   // einmal quer über den Würfel ziehen ≈ 110°
+      // Drehung um die Bildschirmachsen, umgerechnet ins Koordinatensystem des Würfels
+      const b = blick();
+      const schirm = qMal(qAchse(0, 1, 0, dx * empfindlich), qAchse(1, 0, 0, -dy * empfindlich));
+      q = qNorm(qMal(qMal(qInvers(b), qMal(schirm, b)), q));
+
+      const dt = Math.max((e.timeStamp - letztZeit) / 1000, 0.004);
+      const schwung = drehe(qMatrix(qInvers(b)), [-dy * empfindlich / dt, dx * empfindlich / dt, 0]);
+      w = [w[0] * 0.55 + schwung[0] * 0.45, w[1] * 0.55 + schwung[1] * 0.45, w[2] * 0.55 + schwung[2] * 0.45];
+      letztX = e.clientX;
+      letztY = e.clientY;
+      letztZeit = e.timeStamp;
+    } else if (e.pointerType === 'mouse' && !zieht) {
+      mausX = e.clientX;
+      mausY = e.clientY;
+      if (ruhig.matches) return;
+      // Parallaxe: Der Würfel neigt sich ein wenig dem Mauszeiger zu
+      const r = stage.getBoundingClientRect();
+      const nx = (e.clientX - r.left - r.width / 2) / window.innerWidth;
+      const ny = (e.clientY - r.top - r.height / 2) / window.innerHeight;
+      zielY = Math.max(-0.5, Math.min(0.5, nx)) * 0.3;
+      zielX = -Math.max(-0.5, Math.min(0.5, ny)) * 0.22;
+    }
+  }, { passive: true });
+
+  function loslassen(e, abbruch) {
+    if (!zieht || e.pointerId !== zeiger) return;
+    zieht = false;
+    stage.classList.remove('is-dragging');
+    if (!ueber) stage.classList.remove('is-open');
+    // Kein Schwung, wenn der Zeiger vor dem Loslassen schon stillstand
+    if (abbruch || !bewegt || e.timeStamp - letztZeit > 90) w = [0, 0, 0];
+    const tempo = Math.hypot(w[0], w[1], w[2]);
+    if (tempo > 14) w = w.map(v => v * 14 / tempo);
+    if (Math.abs(w[1]) > 0.6) richtung = Math.sign(w[1]);
+    seitLos = 0;
+  }
+  window.addEventListener('pointerup', e => loslassen(e, false));
+  window.addEventListener('pointercancel', e => loslassen(e, true));
+  window.addEventListener('blur', () => { if (zieht) loslassen({ pointerId: zeiger, timeStamp: 0 }, true); });
+
+  // Nach dem Ziehen keinen Klick auslösen, ein einfacher Klick öffnet dagegen die Case Study
+  stage.addEventListener('click', e => {
+    if (bewegt) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  root.addEventListener('dragstart', e => e.preventDefault());
+
+  // ── Maus: Würfel öffnet sich, die Seite unter dem Zeiger wird hervorgehoben ──
+  stage.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return;
+    ueber = true;
+    mausX = e.clientX;
+    mausY = e.clientY;
+    treffer = 0;
+    stage.classList.add('is-open');
+  });
+  function verlassen() {
+    ueber = false;
+    setHeiss(null);
+    if (!zieht) stage.classList.remove('is-open');
+  }
+  stage.addEventListener('pointerleave', verlassen);
+  document.documentElement.addEventListener('pointerleave', () => { zielX = zielY = 0; });
+
+  // ── Auftritt: erst wenn die Bilder da sind, spätestens nach 1,5 Sekunden ──
+  function bereit() {
+    if (stage.classList.contains('is-ready')) return;
+    if (!ruhig.matches) {
+      // Der Würfel dreht sich beim Zusammensetzen mit Schwung in seine Ausgangslage
+      q = qAchse(0, 1, 0, START - richtung * 0.85);
+      w = [0, richtung * 5, 0];
+    }
+    render();
+    stage.classList.add('is-ready');
+  }
+  Promise.all(seiten.map(f => {
+    const img = f.el.querySelector('img');
+    return img.decode ? img.decode().catch(() => {}) : null;
+  })).then(bereit);
+  setTimeout(bereit, 1500);
+
+  render();
 })();
 </script>
 
