@@ -225,7 +225,6 @@ section[id] { scroll-margin-top: 2rem; }
   perspective: calc(var(--cube) * 4.4);
   perspective-origin: 50% 40%;
   cursor: grab;
-  touch-action: pan-y pinch-zoom;                  /* senkrecht scrollt die Seite, waagerecht dreht der Würfel */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -270,6 +269,7 @@ section[id] { scroll-margin-top: 2rem; }
   transform-style: preserve-3d;
   transform: rotateX(-21deg) rotateY(-34deg);      /* Ausgangslage, danach übernimmt das Skript */
   will-change: transform;
+  touch-action: pinch-zoom;                        /* auf dem Würfel dreht der Finger nur ihn, daneben scrollt die Seite */
 }
 
 .cube-stage:not(.is-ready) .cube { visibility: hidden; }
@@ -2303,7 +2303,6 @@ document.querySelectorAll('.case-gallery img, .case-image-full img').forEach(img
   let richtung = -1;                // Drehsinn der Ruhedrehung, folgt dem letzten Schwung
   let kante = 200;                  // Kantenlänge in px
   let zieht = false, bewegt = false, zeiger = -1;
-  let wartet = false;               // Finger liegt auf, aber noch offen: scrollen oder drehen?
   let startX = 0, startY = 0, letztX = 0, letztY = 0, letztZeit = 0;
   let seitLos = 99;                 // Sekunden seit dem Loslassen
   let ueber = false;                // Maus über dem Würfel
@@ -2441,41 +2440,24 @@ document.querySelectorAll('.case-gallery img, .case-image-full img').forEach(img
   stage.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!e.isPrimary) return;   // zweiter Finger: Zoomen, nicht drehen
+    // Finger neben dem Würfel: Die Seite scrollt, der Würfel läuft ungestört weiter
+    if (e.pointerType === 'touch' && !e.target.closest('.cube')) return;
+    zieht = true;
     bewegt = false;
     zeiger = e.pointerId;
-    startX = e.clientX;
-    startY = e.clientY;
-    if (e.pointerType === 'touch') {
-      // Der Finger will vielleicht nur scrollen: Der Würfel läuft weiter, bis die Richtung klar ist.
-      // Nur ein geworfener, noch schnell drehender Würfel lässt sich mit dem Finger anhalten.
-      wartet = true;
-      if (Math.hypot(w[0], w[1], w[2]) > 1.5) w = [0, 0, 0];
-      return;
-    }
-    greifen(e);
-  });
-
-  function greifen(e) {
-    wartet = false;
-    zieht = true;
-    letztX = e.clientX;
-    letztY = e.clientY;
+    startX = letztX = e.clientX;
+    startY = letztY = e.clientY;
     letztZeit = e.timeStamp;
     w = [0, 0, 0];
     stage.classList.add('is-open');
-  }
+  });
+
+  // Absicherung zu touch-action: Solange ein Finger den Würfel dreht, scrollt die Seite nicht
+  cube.addEventListener('touchmove', e => {
+    if (zieht && e.touches.length === 1 && e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   window.addEventListener('pointermove', e => {
-    if (wartet && e.pointerId === zeiger) {
-      // Überwiegend waagerecht: Der Würfel übernimmt. Senkrecht scrollt der Browser und meldet pointercancel.
-      const wegX = Math.abs(e.clientX - startX), wegY = Math.abs(e.clientY - startY);
-      if (wegX > 6 && wegX > wegY) {
-        greifen(e);
-        bewegt = true;
-        stage.classList.add('is-dragging');
-      }
-      return;
-    }
     if (zieht && e.pointerId === zeiger) {
       // Maustaste wurde außerhalb des Fensters losgelassen: Das pointerup kam nie an
       if (e.pointerType === 'mouse' && e.buttons === 0) { loslassen(e, true); return; }
@@ -2511,7 +2493,6 @@ document.querySelectorAll('.case-gallery img, .case-image-full img').forEach(img
   }, { passive: true });
 
   function loslassen(e, abbruch) {
-    if (e.pointerId === zeiger) wartet = false;
     if (!zieht || e.pointerId !== zeiger) return;
     zieht = false;
     stage.classList.remove('is-dragging');
