@@ -3,23 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Game Design Portfolio von Mathis Worthmann. Core Game Designer mit Fokus auf kooperative Spielmechaniken, Balancing und durchdachte Spielerfahrungen.">
+<meta name="description" content="Game Design Portfolio von Mathis Worthmann. Game Designer mit Fokus auf kooperative Spielmechaniken, Balancing und durchdachte Spielerfahrungen.">
 <meta name="author" content="Mathis Worthmann">
   <meta property="og:title" content="Mathis Worthmann – Game Designer Portfolio">
-<meta property="og:description" content="Core Game Designer mit Fokus auf kooperative Spielmechaniken, Balancing und durchdachte Spielerfahrungen.">
+<meta property="og:description" content="Game Designer mit Fokus auf kooperative Spielmechaniken, Balancing und durchdachte Spielerfahrungen.">
 <meta property="og:image" content="https://mathisworthmann.de/images/Wettermaschine_Cover.jpg">
 <meta property="og:url" content="https://mathisworthmann.de/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mathis Worthmann – Game Designer Portfolio">
-<meta name="twitter:description" content="Core Game Designer mit Fokus auf kooperative Spielmechaniken, Balancing und durchdachte Spielerfahrungen.">
+<meta name="twitter:description" content="Game Designer mit Fokus auf kooperative Spielmechaniken, Balancing und durchdachte Spielerfahrungen.">
 <meta name="twitter:image" content="https://mathisworthmann.de/images/Wettermaschine_Cover.jpg">
 <link rel="canonical" href="https://mathisworthmann.de/">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <title>Mathis Worthmann – Game Designer</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link href="images/Waypoint_Opening.css" rel="stylesheet">
 <style>
+/* Schriften liegen in fonts/ (kein Google Fonts, siehe Datenschutz). */
+@font-face { font-family: "Syne"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/syne-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Syne"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/syne-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Syne"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/syne-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Syne"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/syne-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 300; font-display: swap; src: url("fonts/source-sans-3-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/source-sans-3-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/source-sans-3-latin-400-italic.woff2") format("woff2"); }
+
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
@@ -684,9 +693,17 @@ section[id] { scroll-margin-top: 2rem; }
 
 .about-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+  grid-template-columns: minmax(0, 300px) 1.25fr 1fr;
+  gap: 3.5rem;
   align-items: start;
+}
+
+.about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
 
 .about-text p {
@@ -816,6 +833,16 @@ footer {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { color: inherit; text-decoration: none; transition: color 0.3s; }
+.footer-links a:hover { color: var(--accent); }
+
+/* ── IMPRESSUM & DATENSCHUTZ ── */
+.legal a { color: var(--accent-dim); text-decoration: none; }
+.legal a:hover { text-decoration: underline; }
+.nur-en { display: none; }
+html[lang="en"] .nur-en { display: block; }
 
 /* ═══════════════════════════════════
    BOARD GAME CASE STUDY PAGE
@@ -1095,6 +1122,148 @@ footer {
   transform: translateY(-2px);
 }
 
+/* ── REGELHEFT ZUM DURCHBLÄTTERN ──
+   Am Rechner liegt das Heft als Doppelseite da, am Handy zeigt die Bühne eine Seite
+   und der Block rutscht beim Blättern zur anderen Hälfte. */
+.buch-rahmen {
+  max-width: 1100px;
+  margin: 3rem auto;
+  padding: 0 3rem;
+}
+
+.buch-buehne {
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  outline-offset: 6px;
+  border-radius: 2px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.buch-buehne:focus:not(:focus-visible),
+.buch.gross .buch-buehne { outline: none; }
+
+.buch-block {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  transition: transform 0.7s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.buch-blatt {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: perspective(2400px) rotateY(0deg);
+  transition: transform 0.7s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.buch-blatt.um { transform: perspective(2400px) rotateY(-180deg); }
+
+.buch-seite {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #efe3cc;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.buch-seite.hinten { transform: rotateY(180deg); }
+
+.buch-seite img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+}
+
+/* Schatten am Falz */
+.buch-seite::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(40, 25, 5, 0.28), rgba(40, 25, 5, 0) 9%);
+}
+.buch-seite.hinten::after { background: linear-gradient(to left, rgba(40, 25, 5, 0.28), rgba(40, 25, 5, 0) 9%); }
+
+.buch-leiste {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.buch-leiste button {
+  padding: 0.5rem 0.9rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.buch-leiste button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.buch-leiste button:disabled { opacity: 0.35; cursor: default; }
+.buch-leiste .buch-gross { margin-left: 0.8rem; }
+
+.buch-stand {
+  min-width: 9.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.buch-hinweis {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Groß: das Heft füllt das Fenster. */
+.buch.gross {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(6, 6, 10, 0.97);
+}
+.buch.gross .buch-buehne { width: min(100%, calc((100vh - 6rem) * 2)); }
+.buch.gross .buch-leiste { margin-top: 1rem; }
+
+@media (max-width: 768px) {
+  .buch-buehne { overflow: hidden; border-radius: 4px; }
+  .buch-block { width: 200%; }
+  .buch.gross { padding: 0.5rem; }
+  .buch.gross .buch-buehne { width: min(100%, calc(100vh - 6rem)); }
+  .buch-stand { min-width: 6.4rem; font-size: 0.85rem; }
+  .buch-leiste { gap: 0.4rem; }
+  .buch-leiste button { padding: 0.5rem 0.7rem; font-size: 0.8rem; }
+  .buch-leiste .buch-gross { margin-left: 0.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buch-block, .buch-blatt { transition: none; }
+}
+
 /* ═══════════════════════════════════
    RÄTSELJAGD CASE STUDY PAGE
    ═══════════════════════════════════ */
@@ -1208,6 +1377,8 @@ footer {
 @media (max-width: 1100px) {
   .project-grid { grid-template-columns: 1fr 1fr; }
   .skills-grid { grid-template-columns: 1fr 1fr; }
+  .about-grid { grid-template-columns: minmax(0, 260px) 1fr; }
+  .about-details { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 1.5rem 3rem; }
 }
 
 @media (max-width: 768px) {
@@ -1218,6 +1389,8 @@ footer {
   .hero { padding-top: 8rem; }
   .hero h1 { font-size: clamp(1.5rem, 8.2vw, 2.8rem); }
   .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .about-photo { max-width: 280px; }
+  .about-details { flex-direction: column; }
   .hero-links { flex-direction: column; }
   .project-grid { grid-template-columns: 1fr; }
   .project-card.featured { display: block; }
@@ -1238,6 +1411,7 @@ footer {
   .case-gallery.screens.single { grid-template-columns: 1fr; }
   .demo-embed { display: none; }
   .demo-mobile { display: block; text-align: center; }
+  .buch-rahmen { padding: 0 1.5rem; }
 }
 
 /* Auf schmalen Handys reicht der Vorname, der volle Name steht im Hero.
@@ -1274,7 +1448,7 @@ footer {
       <div class="hero-badge" data-i18n="hero-badge">Portfolio</div>
       <h1>Mathis Worthmann<br><span>Game Designer</span></h1>
       <p class="hero-sub" data-i18n="hero-sub">
-        Core Game Designer mit Fokus auf kooperative Spielmechaniken,
+        Game Designer mit Fokus auf kooperative Spielmechaniken,
         Spielbalance und durchdachte Spielerfahrungen – vom Brettspiel bis zum digitalen Prototyp.
       </p>
       <div class="hero-links">
@@ -1294,7 +1468,7 @@ footer {
         <div class="cube-glow"></div>
         <div class="cube-shadow"></div>
         <div class="cube">
-          <a class="cube-face" data-face="front"  href="#raetseljagd"><img src="images/Header_Raetseljagd_16zu10_1200x750.gif" alt="" style="object-position: 9% 50%;"></a>
+          <a class="cube-face" data-face="front"  href="#raetseljagd"><img src="images/Header_Raetseljagd.webp" alt="" style="object-position: 9% 50%;"></a>
           <a class="cube-face" data-face="right"  href="#wettermaschine"><img src="images/Wuerfel_Wettermaschine.webp" alt=""></a>
           <a class="cube-face" data-face="back"   href="#reign"><img src="images/Wuerfel_Reign.webp" alt=""></a>
           <a class="cube-face" data-face="left"   href="#energiekern"><img src="images/Wuerfel_Energiekern.webp" alt=""></a>
@@ -1315,7 +1489,7 @@ footer {
       <!-- Card 0: Rätseljagd -->
       <a class="project-card featured" href="#raetseljagd">
         <div class="project-thumb">
-          <img src="images/Header_Raetseljagd_16zu10_1200x750.gif" alt="Animierter Header der Rätseljagd: Schriftzug über der Braunschweiger Skyline" style="width:100%; height:100%; object-fit:cover;">
+          <img src="images/Header_Raetseljagd.webp" alt="Animierter Header der Rätseljagd: Schriftzug über der Braunschweiger Skyline" style="width:100%; height:100%; object-fit:cover;">
         </div>
         <div class="project-info">
           <p class="project-tag" data-i18n="project4-tag">Outdoor-Rätsel · Web-App</p>
@@ -1333,12 +1507,12 @@ footer {
       <!-- Card 1: Brettspiel -->
       <a class="project-card" href="#wettermaschine">
         <div class="project-thumb">
-          <img src="images/Wettermaschine_Cover.jpg" alt="Cover Die Wettermaschine - kooperatives Brettspiel mit zentralem Würfelturm" style="width:100%; height:100%; object-fit:cover;">
+          <img src="images/Wettermaschine_Cover.webp" alt="Cover Die Wettermaschine - Brettspiel mit zentralem Würfelturm" style="width:100%; height:100%; object-fit:cover;">
         </div>
         <div class="project-info">
           <p class="project-tag" data-i18n="project1-tag">Brettspiel · Game Design</p>
           <h3 data-i18n="project1-name">Die Wettermaschine</h3>
-          <p data-i18n="project1-desc">Kooperatives Brettspiel für 1–4 Spieler. Komplettes Design von der Idee bis zum fertigen Produkt.</p>
+          <p data-i18n="project1-desc">Survival-Strategiespiel um eine Wettermaschine, die sich ausrichten lässt. Solo spielbar, der Koop-Modus für bis zu vier Spieler ist in Arbeit.</p>
           <div class="project-arrow" data-i18n="project1-arrow">Case Study lesen →</div>
         </div>
       </a>
@@ -1359,7 +1533,7 @@ footer {
       <!-- Card 3: 3D-Modell -->
       <a class="project-card" href="#energiekern">
         <div class="project-thumb">
-          <img src="images/Energiekern_Cover.png" alt="Futuristischer Energiekern - Sci-Fi Environment in Blender" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
+          <img src="images/Energiekern_Cover.webp" alt="Futuristischer Energiekern - Sci-Fi Environment in Blender" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
         </div>
         <div class="project-info">
           <p class="project-tag" data-i18n="project3-tag">3D Art · Blender</p>
@@ -1377,6 +1551,9 @@ footer {
     <p class="section-label" data-i18n="about-label">Über mich</p>
     <h2 class="section-title" data-i18n="about-title">Wer ich bin</h2>
     <div class="about-grid">
+      <figure class="about-photo">
+        <img src="images/Portrait_Billard.webp" alt="Mathis Worthmann beim Billard, kurz vor dem Anstoß" width="851" height="1063" loading="lazy">
+      </figure>
       <div class="about-text">
         <p data-i18n="about-text1">
           Ich bin Mathis, angehender Game Designer mit Spezialisierung auf Core Game Design. 
@@ -1455,8 +1632,8 @@ footer {
   </section>
 
   <footer>
-    <span>© 2026 Mathis Worthmann</span>
-    <span data-i18n="footer-right">Game Designer</span>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
   </footer>
 
 </div>
@@ -1469,9 +1646,9 @@ footer {
   <section class="case-hero">
     <a class="case-back" href="#projects" data-i18n="case-back">← Zurück zur Übersicht</a>
     <p class="section-label" data-i18n="case-label">Case Study · Brettspiel</p>
-    <h1 data-i18n="case-title">Die Wettermaschine</h1>
+    <h1 data-i18n="case-title">Die Wetter&shy;maschine</h1>
     <p class="hero-sub" data-i18n="case-sub">
-      Ein kooperatives Brettspiel für 1–4 Spieler. Bändige eine fehlgeleitete Wettermaschine auf einer sturmgepeitschten Insel, bevor die Katastrophe alles verschlingt.
+      Ein Survival-Strategiespiel, solo spielbar und mit einem Koop-Modus für bis zu vier Spieler in Arbeit. Bändige eine fehlgeleitete Wettermaschine auf einer sturmgepeitschten Insel, bevor die Katastrophe alles verschlingt.
     </p>
     <div class="case-meta">
       <div class="meta-item">
@@ -1484,17 +1661,32 @@ footer {
       </div>
       <div class="meta-item">
         <span class="meta-label" data-i18n="meta-type-label">Typ</span>
-        <span class="meta-value" data-i18n="meta-type-value">Kooperatives Brettspiel</span>
+        <span class="meta-value" data-i18n="meta-type-value">Survival-Strategie · Brettspiel</span>
       </div>
       <div class="meta-item">
         <span class="meta-label" data-i18n="meta-players-label">Spieleranzahl</span>
-        <span class="meta-value" data-i18n="meta-players-value">1 – 4</span>
+        <span class="meta-value" data-i18n="meta-players-value">Solo · Koop bis 4 in Arbeit</span>
       </div>
     </div>
   </section>
 
-  <div class="case-image-full">
-    <img src="images/Wettermaschine_Cover1zu1.jpg" alt="Cover Die Wettermaschine" loading="lazy" style="width:100%; border-radius:6px;">
+  <!-- REGELHEFT ZUM DURCHBLÄTTERN
+       Die Seiten liegen als images/regelheft/seite-1.webp bis seite-15.webp (aus Wettermaschine_Anleitung.pdf,
+       1404 px). Ändert sich das PDF: Seiten neu erzeugen und data-seiten anpassen. Das Skript steht unten
+       unter „REGELHEFT“. -->
+  <div class="buch-rahmen">
+    <div class="buch" id="regelheft" data-seiten="15" data-pfad="images/regelheft/seite-">
+      <div class="buch-buehne" tabindex="0" role="group" aria-label="Regelheft der Wettermaschine zum Durchblättern">
+        <div class="buch-block"></div>
+      </div>
+      <div class="buch-leiste">
+        <button type="button" class="buch-zurueck" aria-label="Zurückblättern">←</button>
+        <span class="buch-stand" aria-live="polite"></span>
+        <button type="button" class="buch-weiter" aria-label="Weiterblättern">→</button>
+        <button type="button" class="buch-gross" aria-label="Regelheft groß ansehen"><span data-i18n="cs-book-big">Groß ansehen</span></button>
+      </div>
+    </div>
+    <p class="buch-hinweis" data-i18n="cs-book-hint">Das Regelheft zum Durchblättern: klicken, wischen oder die Pfeiltasten nutzen. Es beschreibt den Solo-Modus.</p>
   </div>
 
   <div class="case-content">
@@ -1503,7 +1695,7 @@ footer {
       <p class="section-label" data-i18n="cs-summary-label">Kurzfassung</p>
       <dl>
         <dt data-i18n="cs-summary-game-label">Das Spiel</dt>
-        <dd data-i18n="cs-summary-game">Kooperatives Survival-Strategie-Kennerspiel für 1–4 Spieler. Jede Runde richten die Spieler die Wettermaschine auf einen von vier Orten aus, und diese Ausrichtung entscheidet, welcher Effekt der Wetterkarte greift.</dd>
+        <dd data-i18n="cs-summary-game">Survival-Strategie-Kennerspiel, aktuell solo spielbar und auf bis zu vier Spieler ausgelegt. Jede Runde richten die Spieler die Wettermaschine auf einen von vier Orten aus, und diese Ausrichtung entscheidet, welcher Effekt der Wetterkarte greift.</dd>
         <dt data-i18n="cs-summary-role-label">Meine Rolle</dt>
         <dd data-i18n="cs-summary-role">Solo-Entwickler: Konzept, Regelwerk, Balancing, Kampagne, analoger und digitaler Prototyp (Tabletop Simulator, Steam Workshop) sowie ein selbst gebauter physischer Prototyp.</dd>
         <dt data-i18n="cs-summary-decisions-label">Kernentscheidungen</dt>
@@ -1521,7 +1713,7 @@ footer {
     </div>
 
     <h2 data-i18n="cs-overview-title">Überblick</h2>
-    <p data-i18n="cs-overview-text">"Die Wettermaschine" ist ein mechanik-fokussiertes, kooperatives Survival-Strategie-Kennerspiel für 1–4 Spieler, in dem die Spieler auf der abgelegenen Insel Tristan da Cunha im Jahr 1605 eine außer Kontrolle geratene Wettermaschine bändigen müssen. Sie sammeln Ressourcen, bauen die Stadt wieder auf und müssen Reparaturen durchführen, bevor der Katastrophenfortschritt die Insel zerstört. Das Spiel erstreckt sich über eine Kampagne aus neun aufeinander aufbauenden Szenarien mit freischaltbaren Upgrades und Achievements.</p>
+    <p data-i18n="cs-overview-text">"Die Wettermaschine" ist ein mechanik-fokussiertes Survival-Strategie-Kennerspiel, in dem die Spieler auf der abgelegenen Insel Tristan da Cunha im Jahr 1605 eine außer Kontrolle geratene Wettermaschine bändigen müssen. Sie sammeln Ressourcen, bauen die Stadt wieder auf und müssen Reparaturen durchführen, bevor der Katastrophenfortschritt die Insel zerstört. Spielbar ist derzeit der Solo-Modus mit neun aufeinander aufbauenden Szenarien. Der Koop-Modus für bis zu vier Spieler und ein Kampagnensystem mit freischaltbaren Upgrades und Achievements sind in Arbeit.</p>
 
     <h2 data-i18n="cs-idea-title">Woher die Idee kam</h2>
     <p data-i18n="cs-idea-text">Der Ursprung von Die Wettermaschine war kein methodischer Designprozess, sondern ein spontaner kreativer Moment. Ich lag im Bett und schlief, als ich um 6 Uhr morgens hochschreckte, und die Idee für ein eigenes Brettspiel war einfach da. Sie hielt mich wach, und das Spiel setzte sich vor meinem inneren Auge immer weiter zusammen. Das klingt ausgedacht und klischeehaft, ist aber genau so passiert.</p>
@@ -1551,8 +1743,8 @@ footer {
     </ul>
 
     <div class="case-gallery">
-      <img src="images/Beispielkarten.png" alt="Beispielkarten Die Wettermaschine" loading="lazy" style="width:100%; border-radius:4px;">
-      <img src="images/Anleitung_Seite4.jpg" alt="Spielaufbau Die Wettermaschine" loading="lazy" style="width:100%; border-radius:4px;">
+      <img src="images/Beispielkarten.webp" alt="Beispielkarten Die Wettermaschine" loading="lazy" style="width:100%; border-radius:4px;">
+      <img src="images/Anleitung_Seite4.webp" alt="Spielaufbau Die Wettermaschine" loading="lazy" style="width:100%; border-radius:4px;">
     </div>
 
     <h2 data-i18n="cs-process-title">Design-Prozess</h2>
@@ -1564,7 +1756,7 @@ footer {
     <p data-i18n="cs-phase2-text">In der zweiten Phase habe ich den Prototyp systematisch weiterentwickelt und vor allem hinterfragt. Ich habe eine konkrete Persona definiert – den strategischen Solo-Vielspieler – und daraus eine Spaß- und Frustliste abgeleitet. Daraus wiederum habe ich messbare Balancing-Ziele formuliert, etwa eine angestrebte Siegchance zwischen 30 und 60 Prozent und das ausdrückliche Verbot dominanter Strategien. Um das Balancing überhaupt steuern zu können, habe ich konkrete Kennzahlen festgelegt, also Stellschrauben wie die Anzahl der Wetterkarten, die Höhe der Katastrophenleiste oder den durchschnittlichen Ressourcendurchsatz pro Runde. Ich habe den Prototyp digital spielbar gemacht und auf Steam veröffentlicht, um ihn leichter testen zu lassen.</p>
 
     <h3 data-i18n="cs-phase3-title">Phase 3: Finalisierung</h3>
-    <p data-i18n="cs-phase3-text">In der dritten Phase habe ich aus dem Prototyp ein vollständiges Produkt geformt. Dazu gehörten ein ausformuliertes Regelwerk im historischen Stil, neun aufeinander aufbauende Szenarien, eine durchgerechnete Preiskalkulation für verschiedene Produktionsmengen und ein physischer Prototyp, den ich selbst gebaut habe. Wichtig war mir hier auch die ehrliche Reflexion: Ich habe offene Schwachstellen klar benannt, statt sie zu verstecken – etwa das Problem der Ortsmarker und die Tatsache, dass ich zu wenige unabhängige Spieletests durchführen konnte.</p>
+    <p data-i18n="cs-phase3-text">In der dritten Phase habe ich aus dem Prototyp ein vollständiges Solo-Spiel geformt. Dazu gehörten ein ausformuliertes Regelwerk im historischen Stil, neun aufeinander aufbauende Szenarien, eine durchgerechnete Preiskalkulation für verschiedene Produktionsmengen und ein physischer Prototyp, den ich selbst gebaut habe. Wichtig war mir hier auch die ehrliche Reflexion: Ich habe offene Schwachstellen klar benannt, statt sie zu verstecken – etwa das Problem der Ortsmarker und die Tatsache, dass ich zu wenige unabhängige Spieletests durchführen konnte.</p>
 
     <h2 data-i18n="cs-decisions-title">Die wichtigsten Design-Entscheidungen</h2>
 
@@ -1598,11 +1790,13 @@ footer {
     </div>
 
     <div class="case-gallery">
-      <img src="images/Playtest_Digital.png" alt="Digitaler Playtest in TTS" loading="lazy" style="width:100%; border-radius:4px;">
-      <img src="images/Playtest_Analog.jpg" alt="Analoger Playtest" loading="lazy" style="width:100%; border-radius:4px;">
+      <img src="images/Playtest_Digital.webp" alt="Digitaler Playtest in TTS" loading="lazy" style="width:100%; border-radius:4px;">
+      <img src="images/Playtest_Analog.webp" alt="Analoger Playtest" loading="lazy" style="width:100%; border-radius:4px;">
     </div>
 
     <h2 data-i18n="cs-scaling-title">Skalierung & Balance</h2>
+
+    <p data-i18n="cs-scaling-note"><em>Dieser Abschnitt beschreibt den Koop-Modus, an dem ich gerade arbeite. Die Skalierung ist hergeleitet und durchgerechnet, mit Gruppen getestet ist sie noch nicht.</em></p>
 
     <h3 data-i18n="cs-scaling-challenge-title">Die zentrale Herausforderung</h3>
     <p data-i18n="cs-scaling-challenge-text1">Das Grundproblem jeder kooperativen Skalierung lautet: Mehr Spieler bedeuten nicht einfach mehr Spaß, sondern mehr Handlungskapazität. Vier Spieler haben pro Runde rund das Vierfache an Aktionen zur Verfügung wie ein einzelner. Wenn ich nichts dagegen unternehme, wird das Spiel zu viert trivial, während es solo eine echte Herausforderung bleibt. Meine Aufgabe war es also, dafür zu sorgen, dass sich der Schwierigkeitsgrad über alle Spielerzahlen hinweg vergleichbar anfühlt, ohne für jede Spielerzahl ein eigenes Spiel zu bauen.</p>
@@ -1642,7 +1836,7 @@ footer {
 
     <h3 data-i18n="cs-outlook-title">Aktueller Stand und Ausblick</h3>
     <p data-i18n="cs-outlook-text1">Die Wettermaschine ist aktuell ein vollständig konzipiertes und spielbares Projekt, das ich mitten in der Weiterentwicklung habe. Das Solo-Spiel ist durchdesignt, dokumentiert und sowohl als physischer als auch als digitaler Prototyp spielbar. Derzeit erweitere ich es um einen kooperativen Modus mit eigenen Charakteren und um ein tiefergehendes Kampagnensystem mit freischaltbaren Verbesserungen und Achievements.</p>
-    <p data-i18n="cs-outlook-text2">Wichtig zu wissen ist, dass das Spielregelheft noch nicht den aktuellsten Entwicklungsstand abbildet, sondern bisher auf den Solomodus begrenzt ist. Interessierte können die Anleitung gerne herunterladen, um einen Einblick in das bisherige Fundament zu bekommen.</p>
+    <p data-i18n="cs-outlook-text2">Wichtig zu wissen: Das Regelheft bildet den Solo-Modus ab, der Koop-Modus ist darin noch nicht enthalten. Es lässt sich oben auf dieser Seite durchblättern oder als PDF herunterladen.</p>
 
     <div class="highlight-box">
       <p data-i18n="cs-highlight-outlook">Der nächste große Schritt ist ein strukturiertes, unabhängiges Testprogramm, mit dem ich die bislang analytisch hergeleiteten Werte des Koop- und Kampagnenmodus empirisch absichern und das Spiel Schritt für Schritt zu einer runden Gesamterfahrung führen will.</p>
@@ -1653,8 +1847,8 @@ footer {
   </div>
 
   <footer>
-    <span>© 2026 Mathis Worthmann</span>
-    <span data-i18n="footer-right">Game Designer</span>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
   </footer>
 
 </div>
@@ -1783,8 +1977,8 @@ footer {
   </div>
 
   <footer>
-    <span>© 2026 Mathis Worthmann</span>
-    <span data-i18n="footer-right">Game Designer</span>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
   </footer>
 
 </div>
@@ -1822,7 +2016,7 @@ footer {
   </section>
 
   <div class="case-image-full">
-    <video autoplay loop muted playsinline style="display:block; width:100%; border-radius:6px;">
+    <video id="ek-video" loop muted playsinline preload="none" poster="images/Energiekern_Hero_Poster.webp" style="display:block; width:100%; border-radius:6px;">
       <source src="images/Energiekern_Hero.mp4" type="video/mp4">
     </video>
   </div>
@@ -1884,8 +2078,8 @@ footer {
   </div>
 
   <footer>
-    <span>© 2026 Mathis Worthmann</span>
-    <span data-i18n="footer-right">Game Designer</span>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
   </footer>
 
 </div>
@@ -2029,20 +2223,144 @@ footer {
   </div>
 
   <footer>
-    <span>© 2026 Mathis Worthmann</span>
-    <span data-i18n="footer-right">Game Designer</span>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
   </footer>
 
 </div>
+<!-- ═════════════════════════════════
+     IMPRESSUM
+     ═════════════════════════════════ -->
+<div id="page-impressum" class="page">
+
+  <section class="case-hero">
+    <a class="case-back" href="#top" data-i18n="legal-back">← Zurück zur Startseite</a>
+    <p class="section-label" data-i18n="legal-label">Rechtliches</p>
+    <h1 data-i18n="imprint-title">Impressum</h1>
+  </section>
+
+  <div class="case-content legal">
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>
+      Mathis Worthmann<br>
+      Anklamstraße 4<br>
+      38124 Braunschweig
+    </p>
+
+    <h2>Kontakt</h2>
+    <p>E-Mail: <a href="mailto:mathis.worthmann@hotmail.com">mathis.worthmann@hotmail.com</a></p>
+
+    <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+    <p>
+      Mathis Worthmann<br>
+      Anklamstraße 4<br>
+      38124 Braunschweig
+    </p>
+  </div>
+
+  <footer>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
+  </footer>
+
+</div>
+
+<!-- ═════════════════════════════════
+     DATENSCHUTZ
+     Ändert sich, was die Seite lädt oder speichert (Schriften, Videos, Statistik, Formulare),
+     muss dieser Text mit angepasst werden.
+     ═════════════════════════════════ -->
+<div id="page-datenschutz" class="page">
+
+  <section class="case-hero">
+    <a class="case-back" href="#top" data-i18n="legal-back">← Zurück zur Startseite</a>
+    <p class="section-label" data-i18n="legal-label">Rechtliches</p>
+    <h1 data-i18n="privacy-title">Datenschutzerklärung</h1>
+  </section>
+
+  <div class="case-content legal">
+    <p class="nur-en"><em>This privacy policy is available in German only.</em></p>
+
+    <p>
+      Der Schutz deiner persönlichen Daten ist mir wichtig. Diese Website ist mein persönliches Portfolio. Sie setzt keine Cookies, bindet keine Analyse- oder Tracking-Dienste ein und lädt keine Inhalte von fremden Servern nach. Auch die Schriften werden direkt von dieser Seite ausgeliefert. Über die zwangsläufig beim Aufruf einer Website anfallenden Daten hinaus erhebe ich selbst keine personenbezogenen Daten.
+    </p>
+
+    <h2>1. Verantwortlicher</h2>
+    <p>
+      Verantwortlich für die Datenverarbeitung auf dieser Website ist:<br>
+      Mathis Worthmann<br>
+      Anklamstraße 4<br>
+      38124 Braunschweig<br>
+      E-Mail: <a href="mailto:mathis.worthmann@hotmail.com">mathis.worthmann@hotmail.com</a>
+    </p>
+
+    <h2>2. Hosting (GitHub Pages)</h2>
+    <p>
+      Diese Website wird bei GitHub Pages gehostet, einem Dienst der GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Es handelt sich um eine rein statische Website: Die Seiten liegen fertig auf den Servern von GitHub und werden bei einem Aufruf unverändert ausgeliefert.
+    </p>
+    <p>
+      Bei jedem Zugriff überträgt dein Browser technisch notwendige Daten an den Server von GitHub, die dort in sogenannten Server-Logfiles gespeichert werden können. Dazu gehören insbesondere die IP-Adresse, Datum und Uhrzeit des Zugriffs, die angeforderte Seite, die zuvor besuchte Seite (Referrer) sowie Informationen zu Browser und Betriebssystem. Auf diese Logfiles habe ich als Seitenbetreiber keinen Zugriff.
+    </p>
+    <p>
+      Die Verarbeitung dient ausschließlich der technisch fehlerfreien Bereitstellung und der Sicherheit der Website. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren und zuverlässigen Darstellung der Seite gemäß Art. 6 Abs. 1 lit. f DSGVO. Da sich die Server in den USA befinden, werden diese Zugriffsdaten in die USA übermittelt. GitHub unterliegt dem EU-US Data Privacy Framework. Weitere Informationen findest du in der Datenschutzerklärung von GitHub: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.
+    </p>
+
+    <h2>3. Keine Cookies, kein Tracking</h2>
+    <p>
+      Diese Website verwendet keine Cookies, kein Webtracking und keine Analyse-Tools wie etwa Google Analytics. Es gibt kein Kontaktformular, keine Kommentarfunktion und keinen Newsletter. Schriften, Bilder und Videos liegen auf dieser Seite selbst, sodass beim Seitenaufruf keine Verbindung zu Drittanbietern wie Google Fonts aufgebaut wird.
+    </p>
+    <p>
+      Zwei Angaben merkt sich die Seite im Speicher deines Browsers (localStorage): die gewählte Sprache, sobald du zwischen Deutsch und Englisch umschaltest, und deinen Spielstand in der spielbaren Demo der Rätseljagd. Beides dient allein der Funktion, die du gerade nutzt (§ 25 Abs. 2 Nr. 2 TDDDG). Die Angaben bleiben auf deinem Gerät, werden nicht an mich übertragen und lassen sich über die Browserdaten löschen.
+    </p>
+
+    <h2>4. Kontaktaufnahme per E-Mail</h2>
+    <p>
+      Wenn du mich per E-Mail kontaktierst, werden deine Angaben (E-Mail-Adresse und Inhalt der Nachricht) zur Bearbeitung deines Anliegens verarbeitet. Rechtsgrundlage ist mein berechtigtes Interesse an der Beantwortung der Anfrage gemäß Art. 6 Abs. 1 lit. f DSGVO. Diese Daten werden gelöscht, sobald sie für den Zweck nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+    </p>
+
+    <h2>5. Externe Links</h2>
+    <p>
+      Diese Website enthält Links zu externen Seiten (etwa zu LinkedIn, itch.io, ArtStation, Hidden Games oder meinem Filmtagebuch). Sobald du einem solchen Link folgst, verlässt du dieses Portfolio. Auf die Datenverarbeitung der verlinkten Seiten habe ich keinen Einfluss, es gelten dort die jeweils eigenen Datenschutzbestimmungen.
+    </p>
+
+    <h2>6. Verschlüsselung</h2>
+    <p>
+      Diese Seite wird über eine verschlüsselte Verbindung (HTTPS/TLS) ausgeliefert, um die übertragenen Daten zu schützen.
+    </p>
+
+    <h2>7. Deine Rechte</h2>
+    <p>
+      Dir stehen im Rahmen der gesetzlichen Vorgaben jederzeit die folgenden Rechte zu: Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21).
+    </p>
+    <p>
+      Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Die für mich zuständige Behörde ist die Landesbeauftragte für den Datenschutz Niedersachsen (LfD Niedersachsen).
+    </p>
+
+    <h2>8. Stand</h2>
+    <p>
+      Diese Datenschutzerklärung hat den Stand Januar 2027. Bei Änderungen an der Website passe ich sie bei Bedarf an.
+    </p>
+  </div>
+
+  <footer>
+    <span>© 2027 Mathis Worthmann</span>
+    <span class="footer-links"><a href="#impressum" data-i18n="footer-imprint">Impressum</a><a href="#datenschutz" data-i18n="footer-privacy">Datenschutz</a></span>
+  </footer>
+
+</div>
+
 <!-- ═══ PAGE ROUTING ═══ -->
 <script>
-// Jede Case Study hat einen eigenen Hash (z. B. #raetseljagd), damit sie verlinkbar ist
+// Jede Case Study hat einen eigenen Hash (z. B. #raetseljagd), damit sie verlinkbar ist;
+// ebenso Impressum und Datenschutz.
 // und der Zurück-Button des Browsers funktioniert. Alle anderen Hashes sind Abschnitte der Startseite.
 const casePages = {
   wettermaschine: 'boardgame',
   reign: 'reign',
   energiekern: 'energiekern',
-  raetseljagd: 'raetseljagd'
+  raetseljagd: 'raetseljagd',
+  impressum: 'impressum',
+  datenschutz: 'datenschutz'
 };
 let homeScroll = 0;
 
@@ -2050,6 +2368,10 @@ function showPage(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   raetseljagdPage(page === 'raetseljagd');
+  // Das Energiekern-Video lädt erst, wenn seine Seite offen ist (preload="none").
+  const video = document.getElementById('ek-video');
+  if (page === 'energiekern') video.play().catch(() => {});
+  else video.pause();
 }
 
 function route() {
@@ -2180,6 +2502,145 @@ document.querySelectorAll('.case-gallery img, .case-image-full img').forEach(img
     demoLaden();
   };
   breit.addEventListener('change', demoLaden);
+})();
+</script>
+
+<!-- ═══ REGELHEFT ═══ -->
+<script>
+(function() {
+  // Regelheft der Wettermaschine zum Durchblättern, ohne Bibliothek.
+  // Jedes Blatt trägt vorn und hinten eine Seite und klappt um den Falz. `seite` zählt ab 0.
+  // Am Rechner wird blattweise geblättert (Doppelseiten), am Handy seitenweise.
+  // Die Bilder laden erst, wenn die Case Study offen ist und ihr Blatt in die Nähe kommt.
+  const buch = document.getElementById('regelheft');
+  if (!buch) return;
+
+  const buehne = buch.querySelector('.buch-buehne');
+  const block = buch.querySelector('.buch-block');
+  const stand = buch.querySelector('.buch-stand');
+  const zurueck = buch.querySelector('.buch-zurueck');
+  const weiter = buch.querySelector('.buch-weiter');
+  const gross = buch.querySelector('.buch-gross');
+  const SEITEN = +buch.dataset.seiten;
+  const pfad = buch.dataset.pfad;
+  const schmal = window.matchMedia('(max-width: 768px)');
+  const blaetter = [];
+  let seite = 0;
+
+  for (let i = 0; i < Math.ceil(SEITEN / 2); i++) {
+    const blatt = document.createElement('div');
+    blatt.className = 'buch-blatt';
+    [2 * i, 2 * i + 1].forEach((nr, hinten) => {
+      const flaeche = document.createElement('div');
+      flaeche.className = 'buch-seite' + (hinten ? ' hinten' : '');
+      if (nr < SEITEN) {
+        const img = document.createElement('img');
+        img.dataset.src = pfad + (nr + 1) + '.webp';
+        img.alt = nr ? 'Regelheft, Seite ' + (nr + 1) : 'Regelheft der Wettermaschine, Titelseite';
+        img.draggable = false;
+        flaeche.appendChild(img);
+      }
+      blatt.appendChild(flaeche);
+    });
+    block.appendChild(blatt);
+    blaetter.push(blatt);
+  }
+
+  const englisch = () => document.documentElement.lang === 'en';
+
+  function zeigen() {
+    const um = Math.ceil(seite / 2); // so viele Blätter liegen links
+    blaetter.forEach((blatt, i) => {
+      const war = blatt.classList.contains('um');
+      const ist = i < um;
+      blatt.classList.toggle('um', ist);
+      // Das Blatt, das gerade umklappt, liegt obenauf; danach stapeln sich beide Seiten zum Falz hin.
+      blatt.style.zIndex = war !== ist ? blaetter.length + 1 : ist ? i : blaetter.length - i;
+      // Bilder nur laden, wenn das Heft zu sehen ist, und immer ein Blatt im Voraus.
+      if (buch.offsetParent !== null && Math.abs(i - um) <= 1) {
+        blatt.querySelectorAll('img[data-src]').forEach(img => {
+          img.src = img.dataset.src;
+          img.removeAttribute('data-src');
+        });
+      }
+    });
+
+    if (schmal.matches) block.style.transform = seite % 2 ? 'none' : 'translateX(-50%)';
+    else block.style.transform = um ? 'none' : 'translateX(-25%)';
+
+    const en = englisch();
+    if (schmal.matches || !um) {
+      stand.textContent = seite ? (en ? 'Page ' : 'Seite ') + (seite + 1) + (en ? ' of ' : ' von ') + SEITEN
+                                : (en ? 'Cover' : 'Titelseite');
+    } else {
+      stand.textContent = (en ? 'Pages ' : 'Seiten ') + 2 * um + '–' + (2 * um + 1) + (en ? ' of ' : ' von ') + SEITEN;
+    }
+    zurueck.disabled = seite === 0;
+    weiter.disabled = seite >= (schmal.matches ? SEITEN - 1 : SEITEN - 2);
+    zurueck.setAttribute('aria-label', en ? 'Previous page' : 'Zurückblättern');
+    weiter.setAttribute('aria-label', en ? 'Next page' : 'Weiterblättern');
+  }
+
+  function blaettern(richtung) {
+    let ziel;
+    if (schmal.matches) ziel = seite + richtung;
+    else {
+      const um = Math.ceil(seite / 2) + richtung;
+      ziel = um <= 0 ? 0 : 2 * um - 1;
+    }
+    const letzte = schmal.matches ? SEITEN - 1 : SEITEN - 2;
+    ziel = Math.max(0, Math.min(letzte, ziel));
+    if (ziel === seite) return;
+    seite = ziel;
+    zeigen();
+  }
+
+  function grossZeigen(an) {
+    buch.classList.toggle('gross', an);
+    document.body.style.overflow = an ? 'hidden' : '';
+    gross.firstElementChild.textContent = an ? (englisch() ? 'Close' : 'Schließen') : (englisch() ? 'View large' : 'Groß ansehen');
+    if (an) buehne.focus({ preventScroll: true });
+  }
+
+  zurueck.addEventListener('click', () => blaettern(-1));
+  weiter.addEventListener('click', () => blaettern(1));
+  gross.addEventListener('click', () => grossZeigen(!buch.classList.contains('gross')));
+
+  // Tippen oder Klicken blättert je nach Hälfte, Wischen in Wischrichtung.
+  let startX = null;
+  buehne.addEventListener('pointerdown', e => { startX = e.clientX; });
+  buehne.addEventListener('pointercancel', () => { startX = null; });
+  buehne.addEventListener('pointerup', e => {
+    if (startX === null) return;
+    const weg = e.clientX - startX;
+    startX = null;
+    if (Math.abs(weg) > 40) { blaettern(weg < 0 ? 1 : -1); return; }
+    if (Math.abs(weg) > 8) return;
+    const r = buehne.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    if (!schmal.matches && seite === 0) { if (x > 0.25 && x < 0.75) blaettern(1); return; }
+    blaettern(x > 0.5 ? 1 : -1);
+  });
+
+  document.addEventListener('keydown', e => {
+    const offen = buch.classList.contains('gross');
+    if (!offen && document.activeElement !== buehne) return;
+    if (e.key === 'ArrowRight') { blaettern(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { blaettern(-1); e.preventDefault(); }
+    else if (e.key === 'Escape' && offen) grossZeigen(false);
+  });
+
+  window.addEventListener('hashchange', () => grossZeigen(false));
+  window.addEventListener('hashchange', zeigen);
+  document.addEventListener('DOMContentLoaded', zeigen);
+  schmal.addEventListener('change', zeigen);
+  // Nach dem Sprachwechsel die Beschriftung neu setzen (translations.js schaltet im selben Klick um).
+  document.getElementById('lang-toggle').addEventListener('click', () => setTimeout(() => {
+    zeigen();
+    grossZeigen(buch.classList.contains('gross'));
+  }, 0));
+
+  zeigen();
 })();
 </script>
 

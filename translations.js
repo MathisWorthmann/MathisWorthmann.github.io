@@ -12,7 +12,7 @@ const translations = {
   "hero-badge": "Portfolio",
   "hero-name": "Mathis",
   "hero-title": "Game Designer",
-  "hero-sub": "Core Game Designer focused on cooperative game mechanics, game balance, and thoughtful player experiences – from board games to digital prototypes.",
+  "hero-sub": "Game Designer focused on cooperative game mechanics, game balance, and thoughtful player experiences – from board games to digital prototypes.",
 
   // ── HOME: SKILLS ──
   "skills-title": "Skills",
@@ -39,7 +39,7 @@ const translations = {
   "projects-title": "Projects",
   "project1-tag": "Board Game · Game Design",
   "project1-name": "Die Wettermaschine",
-  "project1-desc": "Cooperative board game for 1–4 players. Complete design from concept to finished product.",
+  "project1-desc": "Survival strategy board game about a weather machine you can aim. Playable solo, with a co-op mode for up to four players in the works.",
   "project1-arrow": "Read Case Study →",
   "project2-tag": "Digital Prototype · Unity",
   "project2-name": "Reign",
@@ -75,26 +75,31 @@ const translations = {
   "contact-sub": "Interested in working together or have questions about my work?",
 
   // ── FOOTER ──
-  "footer-right": "Game Designer",
+  "footer-imprint": "Legal Notice",
+  "footer-privacy": "Privacy",
+  "legal-back": "← Back to Home",
+  "legal-label": "Legal",
+  "imprint-title": "Legal Notice",
+  "privacy-title": "Privacy Policy",
 
   // ── CASE STUDY: HERO ──
   "case-back": "← Back to Overview",
   "case-label": "Case Study · Board Game",
-  "case-title": "Die Wettermaschine",
-  "case-sub": "A cooperative board game for 1–4 players. Tame a malfunctioning weather machine on a storm-battered island before catastrophe consumes everything.",
+  "case-title": "Die Wetter&shy;maschine",
+  "case-sub": "A survival strategy board game, playable solo, with a co-op mode for up to four players in the works. Tame a malfunctioning weather machine on a storm-battered island before catastrophe consumes everything.",
   "meta-period-label": "Period",
   "meta-period-value": "2025 – 2026",
   "meta-role-label": "Role",
   "meta-role-value": "Solo Developer",
   "meta-type-label": "Type",
-  "meta-type-value": "Cooperative Board Game",
+  "meta-type-value": "Survival Strategy · Board Game",
   "meta-players-label": "Player Count",
-  "meta-players-value": "1 – 4",
+  "meta-players-value": "Solo · co-op for up to 4 in progress",
 
   // ── CASE STUDY: SUMMARY ──
   "cs-summary-label": "At a Glance",
   "cs-summary-game-label": "The Game",
-  "cs-summary-game": "Cooperative survival-strategy expert game for 1–4 players. Each round, players align the weather machine toward one of four locations, and that alignment determines which effect of the weather card takes hold.",
+  "cs-summary-game": "Survival-strategy expert game, currently playable solo and designed for up to four players. Each round, players align the weather machine toward one of four locations, and that alignment determines which effect of the weather card takes hold.",
   "cs-summary-role-label": "My Role",
   "cs-summary-role": "Solo developer: concept, rulebook, balancing, campaign, analog and digital prototype (Tabletop Simulator, Steam Workshop), and a self-built physical prototype.",
   "cs-summary-decisions-label": "Key Decisions",
@@ -103,11 +108,13 @@ const translations = {
   "cs-summary-decision3": "Scaling derived analytically, with double scaling deliberately avoided.",
   "cs-summary-status-label": "Status",
   "cs-summary-status": "Solo mode playable with rulebook and nine campaign scenarios. Co-op mode and campaign system in progress; next up is a structured, independent testing program.",
+  "cs-book-big": "View large",
+  "cs-book-hint": "Flip through the rulebook: click, swipe or use the arrow keys. It covers the solo mode and is in German.",
   "cs-summary-pdf": "↓ Rules as PDF",
 
   // ── CASE STUDY: CONTENT ──
   "cs-overview-title": "Overview",
-  "cs-overview-text": "\"Die Wettermaschine\" is a mechanics-focused, cooperative survival-strategy expert game for 1–4 players, in which players must tame a weather machine that has gone haywire on the remote island of Tristan da Cunha in the year 1605. They gather resources, rebuild the town, and must carry out repairs before the catastrophe track destroys the island. The game spans a campaign of nine escalating scenarios with unlockable upgrades and achievements.",
+  "cs-overview-text": "\"Die Wettermaschine\" is a mechanics-focused survival-strategy expert game in which players must tame a weather machine that has gone haywire on the remote island of Tristan da Cunha in the year 1605. They gather resources, rebuild the town, and must carry out repairs before the catastrophe track destroys the island. The solo mode with nine escalating scenarios is playable today. The co-op mode for up to four players and a campaign system with unlockable upgrades and achievements are in the works.",
 
   "cs-idea-title": "Where the Idea Came From",
   "cs-idea-text": "The origin of Die Wettermaschine wasn't a methodical design process, but a spontaneous creative moment. I was asleep in bed when I jolted awake at 6 in the morning, and the idea for my own board game was simply there. It kept me awake, and the game kept assembling itself in my mind's eye. It sounds made up and cliché, but that's exactly how it happened.",
@@ -145,7 +152,7 @@ const translations = {
   "cs-phase2-title": "Phase 2: Prototyping and Critical Analysis",
   "cs-phase2-text": "In the second phase, I systematically developed and, above all, questioned the prototype. I defined a concrete persona – the strategic solo power-gamer – and derived a fun-and-frustration list from it. From that, I formulated measurable balancing goals, such as a target win rate between 30 and 60 percent and the explicit prohibition of dominant strategies. To be able to control the balancing at all, I established concrete metrics: levers like the number of weather cards, the height of the catastrophe track, or the average resource throughput per round. I made the prototype digitally playable and published it on Steam to facilitate testing.",
   "cs-phase3-title": "Phase 3: Finalization",
-  "cs-phase3-text": "In the third phase, I shaped the prototype into a complete product. This included a fully written rulebook in a historical style, nine progressively building scenarios, a calculated price estimation for various production quantities, and a physical prototype that I built myself. Honest reflection was also important to me: I clearly named open weaknesses rather than hiding them – such as the location marker problem and the fact that I wasn't able to conduct enough independent playtests.",
+  "cs-phase3-text": "In the third phase, I shaped the prototype into a complete solo game. This included a fully written rulebook in a historical style, nine progressively building scenarios, a calculated price estimation for various production quantities, and a physical prototype that I built myself. Honest reflection was also important to me: I clearly named open weaknesses rather than hiding them – such as the location marker problem and the fact that I wasn't able to conduct enough independent playtests.",
 
   "cs-decisions-title": "Key Design Decisions",
   "cs-decision1": "The first was committing to the <strong>alignable machine as the immovable core</strong>. Everything else in the game is subordinate to this one decision per round. This gave me a clear foundation early on, from which I never deviated.",
@@ -173,6 +180,7 @@ const translations = {
   "cs-highlight-process": "My process shows that I'm not in love with a single version, but ready to fundamentally change it based on feedback. I cut an entire game mode, replaced a complete resource system, and openly named weaknesses in my own design. At the same time, I don't make decisions arbitrarily, but derive them from personas, a fun-and-frustration analysis, and concrete metrics. This interplay between measurable analysis and the openness to discard my own assumptions is the core of my iterative approach.",
 
   "cs-scaling-title": "Scaling & Balance",
+  "cs-scaling-note": "<em>This section describes the co-op mode I am currently working on. The scaling is derived and calculated, but not yet tested with groups.</em>",
   "cs-scaling-challenge-title": "The Central Challenge",
   "cs-scaling-challenge-text1": "The fundamental problem of any cooperative scaling is: more players don't simply mean more fun, but more action capacity. Four players have roughly four times as many actions per round as a single player. If I do nothing about it, the game becomes trivial with four players while remaining a real challenge solo. My task was to ensure that the difficulty feels comparable across all player counts without building a separate game for each one.",
   "cs-scaling-challenge-text2": "My most important analytical tool was the distinction between elements that already grow with player count on their own, and elements that don't. Only the latter need to be actively scaled. This distinction saved me from the most common trap: <strong>double scaling</strong>, where an element is made harder twice and the game becomes unfairly difficult.",
@@ -206,7 +214,7 @@ const translations = {
   "cs-nexttime-text": "Most clearly, I would <strong>test earlier and more broadly with independent people</strong>. My biggest blind spot was the tunnel vision of the solo developer. Next time, I would plan a structured testing program from the start and portion out complexity even more consistently – only adding new systems when the underlying layer is empirically, not just mathematically, validated.",
   "cs-outlook-title": "Current Status and Outlook",
   "cs-outlook-text1": "Die Wettermaschine is currently a fully conceived and playable project that I'm in the midst of expanding. The solo game is fully designed, documented, and playable as both a physical and digital prototype. I'm currently expanding it with a cooperative mode featuring unique characters and a deeper campaign system with unlockable improvements and achievements.",
-  "cs-outlook-text2": "It's important to note that the rulebook does not yet reflect the latest development state, but is currently limited to the solo mode. Those interested are welcome to download the rules to get insight into the existing foundation.",
+  "cs-outlook-text2": "Good to know: the rulebook covers the solo mode, the co-op mode is not in it yet. You can flip through it at the top of this page or download it as a PDF.",
 
   "cs-highlight-outlook": "The next major step is a structured, independent testing program to empirically validate the analytically derived values of the co-op and campaign modes and guide the game layer by layer toward a well-rounded overall experience.",
 

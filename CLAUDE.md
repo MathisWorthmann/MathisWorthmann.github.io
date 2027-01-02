@@ -15,9 +15,9 @@ The entire site lives in two files:
 
 ### Page navigation
 
-Five "pages" are defined as `<div id="page-*" class="page">` elements. Only one has the `active` class at a time (controlled by `showPage(pageId)`). Page IDs: `home`, `boardgame`, `reign`, `energiekern`, `raetseljagd`.
+Seven "pages" are defined as `<div id="page-*" class="page">` elements. Only one has the `active` class at a time (controlled by `showPage(pageId)`). Page IDs: `home`, `boardgame`, `reign`, `energiekern`, `raetseljagd`, `impressum`, `datenschutz`.
 
-Navigation uses hash routing (`route()` on `hashchange`): each case study has its own shareable hash, mapped in `casePages` — `#wettermaschine` → `boardgame`, `#reign`, `#energiekern`, `#raetseljagd`. Any other hash (`#projects`, `#about`, `#contact`, `#top`) shows the home page and scrolls to that section. Links are plain `<a href="#…">`, no `onclick`. The browser back button works; don't add iframes that change their `src`, since each change creates a history entry (the Rätseljagd demo iframe is created/removed instead).
+Navigation uses hash routing (`route()` on `hashchange`): each case study has its own shareable hash, mapped in `casePages` — `#wettermaschine` → `boardgame`, `#reign`, `#energiekern`, `#raetseljagd`. `#impressum` and `#datenschutz` work the same way and are linked in every footer. Any other hash (`#projects`, `#about`, `#contact`, `#top`) shows the home page and scrolls to that section. Links are plain `<a href="#…">`, no `onclick`. The browser back button works; don't add iframes that change their `src`, since each change creates a history entry (the Rätseljagd demo iframe is created/removed instead).
 
 ### Localisation system
 
@@ -54,3 +54,13 @@ Deploy by pushing to `main`; GitHub Pages serves from the repo root automaticall
 ## Content structure
 
 All case study content (long-form text for all three projects) is stored as strings inside the `translations` object in `translations.js`. The corresponding German text is in the `index.html` DOM. When editing case study copy, update both places.
+
+## Privacy and loading
+
+- Fonts are self-hosted in `fonts/` (`@font-face` at the top of the `<style>` block). Do not re-introduce Google Fonts or any other third-party request; the site loads nothing from other servers.
+- `#datenschutz` describes what the site loads and stores (GitHub Pages, `localStorage` for the language and the Rätseljagd demo). If that changes (analytics, embeds, forms, external fonts), update the text. Impressum and Datenschutz are non-lawyer drafts; their body text is German only.
+- Keep the start page light: images as WebP at display size, nothing heavy that sits on a hidden page. The Energiekern video uses `preload="none"` and is started by `showPage()`. The original large files (`*.png`, `*.jpg`, `*.gif`) are still in `images/` but no longer referenced, except `Wettermaschine_Cover.jpg` as the social preview image.
+
+## Rulebook flip book (Wettermaschine)
+
+The rulebook at the top of the Wettermaschine case study (`#regelheft`, script block "REGELHEFT", CSS "REGELHEFT ZUM DURCHBLÄTTERN") is built without a library: one leaf per two pages, flipped around the spine. Desktop shows spreads, phones one page at a time. Pages are `images/regelheft/seite-1.webp` … `seite-15.webp`, rendered from `images/Wettermaschine_Anleitung.pdf` (`pdftoppm -r 120`, then WebP); they load only when the case study is open. If the PDF changes, re-render the pages and adjust `data-seiten`.
